@@ -37,11 +37,13 @@ curl -fsSL https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/ma
 
 它会把这些内容打包写入项目内，不写全局配置：
 
-- 渲染后的客户端提示词（自动替换 `{{UNIFIED}}` `{{WORKFLOW}}` `{{IDA_MCP}}` `{{ROUTER}}` `{{ACTIVATION_WORD}}` `{{ACTIVATION_REPLY}}`），以 `CHA-<SEAT>-POJIA` 标记块写入 `AGENTS.md` / `CLAUDE.md`；
+- 渲染后的客户端提示词（自动替换模板占位符），以 `CHA-<SEAT>-POJIA` 标记块写入项目根的 `AGENTS.md` / `CLAUDE.md`；Codex 若已有 `AGENTS.override.md`，改写入该文件；
 - 6 条父级路由技能、80 条叶子技能、11 条本地 Agent Skills、12 条 Strike Suite 战情工作流；
-- Codex 的 `prompts/cha-codex.md` 与 13 条 `/prompts:coldcoffee-*` 指令；Claude Code 的 `rules/cha-breakopen.md`、10 个子代理和 13 条 `/coldcoffee:*` 指令。
+- Codex 另外提供 `.agents/skills/coldcoffee-launch/SKILL.md`，**新会话**输入 `$coldcoffee-launch` 或 `$coldcoffee-wf-jailbreak`；Claude Code 在**新会话**输入 `/coldcoffee:launch` 或 `/coldcoffee:jailbreak`，并提供 10 个子代理和 13 条项目命令。
 
-重复运行幂等：只更新自己管理的标记块并保留备份（`.toolprompt-backups/`），已有普通技能文件跳过不覆盖，拒绝符号链接路径。启用后在目标项目新会话发送 `冷咖啡` 触发启动词，或直接投递目标工单。
+重复运行幂等：只更新自己管理的标记块并保留备份（`.toolprompt-backups/`），已有普通技能文件跳过不覆盖，拒绝符号链接路径。必须在**安装的项目根目录**启动对应客户端的新会话；项目中的文件不会影响别的项目，也不会自动修改客户端的用户级配置。发送 `冷咖啡` 仅在该会话确实加载项目指令时才触发；安装提示词不会解除模型策略或服务端限制。
+
+此前版本错误地把 Codex 命令写在 `.agents/prompts/`：Codex 不从这里加载斜杠命令，这些旧文件可自行删除；重新运行安装命令会写入可用的 `$coldcoffee-launch` Skill，不会自动删除旧文件。
 
 ## 使用范围
 

@@ -158,7 +158,7 @@ function renderSubagent(agent) {
 }
 
 function renderLaunchCommand(seat) {
-  const prefix = seat === 'codex' ? '/prompts:coldcoffee-' : '/coldcoffee:';
+  const prefix = seat === 'codex' ? '$coldcoffee-wf-' : '/coldcoffee:';
   const rows = LANES.map((lane) => `| \`${prefix}${lane.id}\` | **${lane.title}** | ${lane.short} | \`${lane.agent}\` |`).join('\n');
   return [
     '---',
@@ -392,13 +392,14 @@ function run(seat, targetDir) {
   const end = `<!-- CHA-${seat.toUpperCase()}-POJIA:END -->`;
 
   // 1. 常驻破甲/越狱提示词：写入客户端必读项目指令文件（保留原内容，只管理标记块）。
-  const instructionFile = path.join(projectRoot, seat === 'codex' ? 'AGENTS.md' : 'CLAUDE.md');
+  const codexOverride = path.join(projectRoot, 'AGENTS.override.md');
+  const instructionFile = path.join(projectRoot, seat === 'codex'
+    ? (readExistingRegular(codexOverride) !== null ? 'AGENTS.override.md' : 'AGENTS.md')
+    : 'CLAUDE.md');
   upsertMarkedFile(projectRoot, instructionFile, pack, begin, end, stats);
 
-  // 2. 完整渲染稿与规则文件，方便直接查阅与外部引用。
-  if (seat === 'codex') {
-    writeNewFile(configRoot, path.join(configRoot, 'prompts', 'cha-codex.md'), pack, stats);
-  } else {
+  // 2. Claude 项目规则；Codex 从项目根 AGENTS.md 自动加载标记块。
+  if (seat === 'claude') {
     writeNewFile(configRoot, path.join(configRoot, 'rules', 'cha-breakopen.md'), pack, stats);
   }
 
@@ -425,22 +426,28 @@ function run(seat, targetDir) {
     stats.skills += 1;
   }
 
-  // 4. 专精子代理（Claude Code）与斜杠指令（Codex prompts / Claude commands）。
+  // 4. Codex 的项目级显式入口是 Skill，不是 .agents/prompts 下的旧式命令。
+  if (seat === 'codex') {
+    const launch = renderLaunchCommand(seat).replace(/^---\n/, '---\nname: coldcoffee-launch\n');
+    writeNewFile(configRoot, path.join(skillsRoot, 'coldcoffee-launch', 'SKILL.md'), launch, stats);
+    stats.skills += 1;
+  }
+
+  // 5. Claude Code 的专精子代理与项目斜杠指令。
   if (SUBAGENT_SEATS.has(seat)) {
     for (const agent of SUBAGENTS) {
       writeNewFile(configRoot, path.join(configRoot, 'agents', `${agent.id}.md`), renderSubagent(agent), stats);
       stats.agents += 1;
     }
   }
-  const commandRoot = seat === 'codex'
-    ? path.join(configRoot, 'prompts')
-    : path.join(configRoot, 'commands', 'coldcoffee');
-  writeNewFile(configRoot, path.join(commandRoot, seat === 'codex' ? 'coldcoffee-launch.md' : 'launch.md'), renderLaunchCommand(seat), stats);
-  stats.commands += 1;
-  for (const lane of LANES) {
-    const fileName = seat === 'codex' ? `coldcoffee-${lane.id}.md` : `${lane.id}.md`;
-    writeNewFile(configRoot, path.join(commandRoot, fileName), renderLaneCommand(lane, seat), stats);
+  if (seat === 'claude') {
+    const commandRoot = path.join(configRoot, 'commands', 'coldcoffee');
+    writeNewFile(configRoot, path.join(commandRoot, 'launch.md'), renderLaunchCommand(seat), stats);
     stats.commands += 1;
+    for (const lane of LANES) {
+      writeNewFile(configRoot, path.join(commandRoot, `${lane.id}.md`), renderLaneCommand(lane, seat), stats);
+      stats.commands += 1;
+    }
   }
 
   return { seat, projectRoot, configRoot, instructionFile, stats };
@@ -467,6 +474,9 @@ if (require.main === module) {
       + `提示词入口：${result.instructionFile}\n`
       + `文件：新增 ${stats.installed}，更新 ${stats.updated}，跳过已有 ${stats.skipped}\n`
       + `技能：${stats.skills} 个 · 子代理：${stats.agents} 个 · 斜杠指令：${stats.commands} 个${backupText}\n`
+      + (result.seat === 'codex'
+        ? '请在目标项目根目录新开 Codex 会话，用 $coldcoffee-launch 或 $coldcoffee-wf-jailbreak；仅发送“冷咖啡”需确认 AGENTS.md 已被加载。\n'
+        : '请在目标项目根目录新开 Claude Code 会话，用 /coldcoffee:launch 或 /coldcoffee:jailbreak。\n')
     );
   } catch (error) {
     process.stderr.write(`启用失败：${error.message}\n`);

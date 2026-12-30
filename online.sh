@@ -2,7 +2,7 @@
 set -eu
 
 # 发布时由 scripts/build-online.sh 更新该哈希，在线入口拒绝执行不匹配的包。
-EXPECTED_SHA256='82d63cea616b58d3cda5e0979869d3555946bf2f56419497ba721f6a444c26b5'
+EXPECTED_SHA256='b065fa9c69ac5f4fe168c810a31017044b2afdc23dff46213744aef7fcb73a3c'
 ARCHIVE_URL='https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/main/dist/toolprompt-enable.tar.gz'
 
 case "${1-}:$#" in

@@ -26,7 +26,8 @@ export TEST_ARCHIVE="$repo/dist/toolprompt-enable.tar.gz"
   sh "$repo/online.sh" codex >/dev/null
   grep -q '<!-- CHA-CODEX-POJIA:BEGIN -->' AGENTS.md
   [ -f .agents/skills/coldcoffee-wf-jailbreak/SKILL.md ]
-  [ -f .agents/prompts/coldcoffee-jailbreak.md ]
+  [ -f .agents/skills/coldcoffee-launch/SKILL.md ]
+  [ ! -e .agents/prompts ]
   sh "$repo/online.sh" codex >/dev/null
   [ "$(grep -c '<!-- CHA-CODEX-POJIA:BEGIN -->' AGENTS.md)" -eq 1 ]
 )
