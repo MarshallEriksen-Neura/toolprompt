@@ -13,6 +13,17 @@
 - `ORIGINAL-LICENSE.md`：原项目 MIT 许可证文本
 - `UPSTREAM-NOTICES.md`：原项目的归属和第三方声明，供溯源参考
 
+## 一键安装通用 Skills
+
+需要 Git 和 `sh`（Windows 可用 Git Bash）。克隆本仓库后，在**要使用 Skill 的项目目录**运行以下一条命令，把路径换成实际克隆位置：
+
+```sh
+sh /path/to/toolprompt/install.sh codex   # Codex → .agents/skills/
+sh /path/to/toolprompt/install.sh claude  # Claude Code → .claude/skills/
+```
+
+安装器只安装 `ink-docs`（项目文档）和 `cyber-hud-frontend-craft`（前端视觉验收）。它不会安装归档中的攻击工作流，不改全局配置，也不覆盖已有的 `SKILL.md`。装完后在该项目里开新会话，试一句：「使用 `ink-docs` 补全项目 README 的安装和使用说明。」
+
 ## 使用范围
 
 这些内容面向合法授权的 CTF、隔离实验室、软件互操作性研究、逆向工程和安全评估。使用者应仅对自己拥有或明确获准测试的目标操作，并遵守目标软件、服务和工具的许可证及条款。
