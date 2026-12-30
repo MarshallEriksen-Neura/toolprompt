@@ -24,14 +24,16 @@ sh /path/to/toolprompt/install.sh claude  # Claude Code → .claude/skills/
 
 安装器只安装 `ink-docs`（项目文档）和 `cyber-hud-frontend-craft`（前端视觉验收）。它不会安装归档中的攻击工作流，不改全局配置，也不覆盖已有的 `SKILL.md`。装完后在该项目里开新会话，试一句：「使用 `ink-docs` 补全项目 README 的安装和使用说明。」
 
-## 一键启用破甲/越狱与攻击工作流
+## 在线一键启用破甲/越狱与攻击工作流（无需克隆）
 
-需要 Node.js 18+ 和 `sh`。在**目标项目目录**运行（或把目标项目路径作为第二个参数）：
+需要 Node.js 18+、`curl`、`tar`、`sha256sum` 和 `sh`（Windows 可用 Git Bash）。进入**要启用的目标项目目录**，任选一条运行：
 
 ```sh
-sh /path/to/toolprompt/enable.sh codex   # → AGENTS.md + .agents/
-sh /path/to/toolprompt/enable.sh claude  # → CLAUDE.md + .claude/
+curl -fsSL https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/main/online.sh | sh -s -- codex   # → AGENTS.md + .agents/
+curl -fsSL https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/main/online.sh | sh -s -- claude  # → CLAUDE.md + .claude/
 ```
+
+在线入口下载约 58 KB 的精简安装包到临时目录，按入口脚本内固定的 SHA-256 校验，校验通过才执行，随后清理临时文件。也可先下载并审阅 `online.sh` 再运行；不想走网络时在目标项目目录运行 `sh /path/to/toolprompt/enable.sh codex`（或 `claude`），本地命令还支持第二个参数指定目标目录。发布新版本须先运行 `sh scripts/build-online.sh` 并将 `online.sh` 与 `dist/toolprompt-enable.tar.gz` 一起提交/推送。
 
 它会把这些内容打包写入项目内，不写全局配置：
 
