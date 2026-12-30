@@ -44,6 +44,22 @@ sh "$repo/enable.sh" codex "$tmp/override" >/dev/null
 grep -q 'CHA-CODEX-POJIA:BEGIN' "$tmp/override/AGENTS.override.md"
 [ ! -e "$tmp/override/AGENTS.md" ]
 
+# Pi：指令与 Codex 可共存，复用 .agents/skills，项目模板使用 Pi 原生 .pi/prompts。
+sh "$repo/enable.sh" pi "$tmp/codex" >/dev/null
+grep -q '<!-- CHA-PI-POJIA:BEGIN -->' "$tmp/codex/AGENTS.md"
+grep -q '<!-- CHA-CODEX-POJIA:BEGIN -->' "$tmp/codex/AGENTS.md"
+[ -f "$tmp/codex/.pi/prompts/coldcoffee-launch.md" ]
+[ -f "$tmp/codex/.pi/prompts/coldcoffee-jailbreak.md" ]
+grep -q '/coldcoffee-jailbreak' "$tmp/codex/.pi/prompts/coldcoffee-launch.md"
+[ "$(find "$tmp/codex/.pi/prompts" -name '*.md' | wc -l)" -eq 13 ]
+[ "$(find "$tmp/codex/.agents/skills" -name SKILL.md | wc -l)" -eq 110 ]
+cp "$tmp/codex/AGENTS.md" "$tmp/pi.before"
+sh "$repo/enable.sh" pi "$tmp/codex" >/dev/null
+cmp "$tmp/pi.before" "$tmp/codex/AGENTS.md"
+sh "$repo/enable.sh" pi "$tmp/override" >/dev/null
+grep -q 'CHA-PI-POJIA:BEGIN' "$tmp/override/AGENTS.override.md"
+[ ! -e "$tmp/override/AGENTS.md" ]
+
 # Claude：保留已有 CLAUDE.md 内容，重复运行不重复插入标记块。
 mkdir "$tmp/claude"
 printf '# my project\n' > "$tmp/claude/CLAUDE.md"
@@ -74,3 +90,8 @@ cd "$tmp/linked"
 ln -s "$tmp/outside" .agents
 if sh "$repo/enable.sh" codex "$tmp/linked"; then exit 1; fi
 [ ! -e "$tmp/outside/skills" ]
+mkdir "$tmp/pi-linked"
+ln -s "$tmp/outside" "$tmp/pi-linked/.pi"
+if sh "$repo/enable.sh" pi "$tmp/pi-linked"; then exit 1; fi
+[ ! -e "$tmp/outside/prompts" ]
+[ ! -e "$tmp/pi-linked/AGENTS.md" ]

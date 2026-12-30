@@ -2,12 +2,12 @@
 set -eu
 
 # 发布时由 scripts/build-online.sh 更新该哈希，在线入口拒绝执行不匹配的包。
-EXPECTED_SHA256='b065fa9c69ac5f4fe168c810a31017044b2afdc23dff46213744aef7fcb73a3c'
+EXPECTED_SHA256='9a7ab175e93393a32f01e7d0708322266dabf89184289b1b2f3cdb6593645f29'
 ARCHIVE_URL='https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/main/dist/toolprompt-enable.tar.gz'
 
 case "${1-}:$#" in
-  codex:1|claude:1) ;;
-  *) printf '用法：sh online.sh <codex|claude>（在目标项目目录运行）\n' >&2; exit 2 ;;
+  codex:1|claude:1|pi:1) ;;
+  *) printf '用法：sh online.sh <codex|claude|pi>（在目标项目目录运行）\n' >&2; exit 2 ;;
 esac
 if ! command -v curl >/dev/null 2>&1 || ! command -v tar >/dev/null 2>&1 \
   || ! command -v sha256sum >/dev/null 2>&1 || ! command -v node >/dev/null 2>&1; then

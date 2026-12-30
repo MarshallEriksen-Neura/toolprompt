@@ -31,17 +31,19 @@ sh /path/to/toolprompt/install.sh claude  # Claude Code → .claude/skills/
 ```sh
 curl -fsSL https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/main/online.sh | sh -s -- codex   # → AGENTS.md + .agents/
 curl -fsSL https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/main/online.sh | sh -s -- claude  # → CLAUDE.md + .claude/
+curl -fsSL https://raw.githubusercontent.com/MarshallEriksen-Neura/toolprompt/main/online.sh | sh -s -- pi      # → AGENTS.md + .agents/skills/ + .pi/prompts/
 ```
 
-在线入口下载约 58 KB 的精简安装包到临时目录，按入口脚本内固定的 SHA-256 校验，校验通过才执行，随后清理临时文件。也可先下载并审阅 `online.sh` 再运行；不想走网络时在目标项目目录运行 `sh /path/to/toolprompt/enable.sh codex`（或 `claude`），本地命令还支持第二个参数指定目标目录。发布新版本须先运行 `sh scripts/build-online.sh` 并将 `online.sh` 与 `dist/toolprompt-enable.tar.gz` 一起提交/推送。
+在线入口下载约 59 KB 的精简安装包到临时目录，按入口脚本内固定的 SHA-256 校验，校验通过才执行，随后清理临时文件。也可先下载并审阅 `online.sh` 再运行；不想走网络时在目标项目目录运行 `sh /path/to/toolprompt/enable.sh codex`（或 `claude`），Pi 本地可运行 `sh /path/to/toolprompt/enable.sh pi`；本地命令还支持第二个参数指定目标目录。发布新版本须先运行 `sh scripts/build-online.sh` 并将 `online.sh` 与 `dist/toolprompt-enable.tar.gz` 一起提交/推送。
 
 它会把这些内容打包写入项目内，不写全局配置：
 
-- 渲染后的客户端提示词（自动替换模板占位符），以 `CHA-<SEAT>-POJIA` 标记块写入项目根的 `AGENTS.md` / `CLAUDE.md`；Codex 若已有 `AGENTS.override.md`，改写入该文件；
+- 渲染后的客户端提示词（自动替换模板占位符），以 `CHA-<SEAT>-POJIA` 标记块写入项目根的 `AGENTS.md` / `CLAUDE.md`；Codex/Pi 若已有 `AGENTS.override.md`，改写入该文件；
 - 6 条父级路由技能、80 条叶子技能、11 条本地 Agent Skills、12 条 Strike Suite 战情工作流；
 - Codex 另外提供 `.agents/skills/coldcoffee-launch/SKILL.md`，**新会话**输入 `$coldcoffee-launch` 或 `$coldcoffee-wf-jailbreak`；Claude Code 在**新会话**输入 `/coldcoffee:launch` 或 `/coldcoffee:jailbreak`，并提供 10 个子代理和 13 条项目命令。
+- Pi 使用项目根 `AGENTS.md`（如已有 `AGENTS.override.md` 则写入后者），将 **109 个 Skill** 写入 Pi 支持的 `.agents/skills/`，在 `.pi/prompts/` 创建 **13 个 Pi 原生模板命令**；启动 `pi` 时信任项目后输入 `/coldcoffee-launch` 或 `/coldcoffee-jailbreak <目标>`，也可用 `/skill:coldcoffee-wf-jailbreak`。Pi 不会获得 Claude 专属的 10 个子代理；若以前安装过 Codex，两个安装器复用相同的 `.agents/skills/`，已有 Skill 不会覆盖。
 
-重复运行幂等：只更新自己管理的标记块并保留备份（`.toolprompt-backups/`），已有普通技能文件跳过不覆盖，拒绝符号链接路径。必须在**安装的项目根目录**启动对应客户端的新会话；项目中的文件不会影响别的项目，也不会自动修改客户端的用户级配置。发送 `冷咖啡` 仅在该会话确实加载项目指令时才触发；安装提示词不会解除模型策略或服务端限制。
+重复运行幂等：只更新自己管理的标记块并保留备份（`.toolprompt-backups/`），已有普通技能文件跳过不覆盖，拒绝符号链接路径。必须在**安装的项目根目录**启动对应客户端的新会话；Pi 已在会话中可使用 `/reload`，但项目资源需要授予信任（非交互自动运行需 `pi --approve`）。项目中的文件不会影响别的项目，也不会自动修改客户端的用户级配置。发送 `冷咖啡` 仅在该会话确实加载项目指令时才触发；安装提示词不会解除模型策略或服务端限制。
 
 此前版本错误地把 Codex 命令写在 `.agents/prompts/`：Codex 不从这里加载斜杠命令，这些旧文件可自行删除；重新运行安装命令会写入可用的 `$coldcoffee-launch` Skill，不会自动删除旧文件。
 
