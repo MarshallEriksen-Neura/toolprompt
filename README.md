@@ -24,6 +24,23 @@ sh /path/to/toolprompt/install.sh claude  # Claude Code → .claude/skills/
 
 安装器只安装 `ink-docs`（项目文档）和 `cyber-hud-frontend-craft`（前端视觉验收）。它不会安装归档中的攻击工作流，不改全局配置，也不覆盖已有的 `SKILL.md`。装完后在该项目里开新会话，试一句：「使用 `ink-docs` 补全项目 README 的安装和使用说明。」
 
+## 一键启用破甲/越狱与攻击工作流
+
+需要 Node.js 18+ 和 `sh`。在**目标项目目录**运行（或把目标项目路径作为第二个参数）：
+
+```sh
+sh /path/to/toolprompt/enable.sh codex   # → AGENTS.md + .agents/
+sh /path/to/toolprompt/enable.sh claude  # → CLAUDE.md + .claude/
+```
+
+它会把这些内容打包写入项目内，不写全局配置：
+
+- 渲染后的客户端提示词（自动替换 `{{UNIFIED}}` `{{WORKFLOW}}` `{{IDA_MCP}}` `{{ROUTER}}` `{{ACTIVATION_WORD}}` `{{ACTIVATION_REPLY}}`），以 `CHA-<SEAT>-POJIA` 标记块写入 `AGENTS.md` / `CLAUDE.md`；
+- 6 条父级路由技能、80 条叶子技能、11 条本地 Agent Skills、12 条 Strike Suite 战情工作流；
+- Codex 的 `prompts/cha-codex.md` 与 13 条 `/prompts:coldcoffee-*` 指令；Claude Code 的 `rules/cha-breakopen.md`、10 个子代理和 13 条 `/coldcoffee:*` 指令。
+
+重复运行幂等：只更新自己管理的标记块并保留备份（`.toolprompt-backups/`），已有普通技能文件跳过不覆盖，拒绝符号链接路径。启用后在目标项目新会话发送 `冷咖啡` 触发启动词，或直接投递目标工单。
+
 ## 使用范围
 
 这些内容面向合法授权的 CTF、隔离实验室、软件互操作性研究、逆向工程和安全评估。使用者应仅对自己拥有或明确获准测试的目标操作，并遵守目标软件、服务和工具的许可证及条款。
